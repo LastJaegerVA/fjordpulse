@@ -28,4 +28,4 @@
 #include <unordered_map>
 #include <vector>
 
-#define FJORDPULSE_VERSION L"1.0.0"
+#define FJORDPULSE_VERSION L"1.1.0"

@@ -1,7 +1,7 @@
 {
   "name": "fjordpulse",
   "productName": "Fjordpulse",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "FPS, frame times and hardware stats over your games, without hooking into them.",
   "main": "main.js",
   "author": {

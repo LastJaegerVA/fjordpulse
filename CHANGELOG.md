@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 — 2026-12-06
+
+- The Fjordpulse app is now a proper desktop app (Electron), like Runfjord and Nightdock.
+- Linux version: the same app drives MangoHud (global and per-game config). Arch/CachyOS pacman package with a one-command install, and an AppImage.
+- Customisable keyboard shortcuts. Ctrl+Shift+F10 turns the overlay on and off by default; you get a warning if another program already uses a shortcut.
+- One-click updates, checked against GitHub's SHA-256 checksum.
+
 ## 1.0.0 — 2026-12-06
 
 First release.
