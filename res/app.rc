@@ -1,0 +1,10 @@
+#include <winuser.h>
+#include "resource.h"
+#define FP_DESC "Fjordpulse"
+#define FP_NAME "fjordpulse"
+#define FP_FILE "Fjordpulse.exe"
+IDI_APP ICON "icon.ico"
+1 RT_MANIFEST "app.manifest"
+IDR_HTML RCDATA "../build/app.html"
+IDR_ICONPNG RCDATA "icon-256.png"
+#include "version.rc.inc"

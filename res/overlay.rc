@@ -1,0 +1,8 @@
+#include <winuser.h>
+#include "resource.h"
+#define FP_DESC "Fjordpulse Overlay"
+#define FP_NAME "fjordpulse-overlay"
+#define FP_FILE "Fjordpulse Overlay.exe"
+IDI_APP ICON "icon.ico"
+1 RT_MANIFEST "overlay.manifest"
+#include "version.rc.inc"
