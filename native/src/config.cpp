@@ -161,6 +161,11 @@ Config FromJson(const json& j) {
     c.language = Get<std::string>(g, "language", d.language);
     c.appTheme = Get<std::string>(g, "appTheme", d.appTheme);
     c.updateCheck = Get<bool>(g, "updateCheck", d.updateCheck);
+    UINT m, v;
+    std::string k;
+    k = Get<std::string>(g, "keyToggle", d.keyToggle); c.keyToggle = ParseHotkey(k, m, v) ? k : d.keyToggle;
+    k = Get<std::string>(g, "keyMove", d.keyMove);     c.keyMove = ParseHotkey(k, m, v) ? k : d.keyMove;
+    k = Get<std::string>(g, "keyBench", d.keyBench);   c.keyBench = ParseHotkey(k, m, v) ? k : d.keyBench;
     return c;
 }
 
@@ -178,7 +183,8 @@ json ToJson(const Config& c) {
                 {"gameRules", rules},
                 {"general", {{"enabled", c.enabled}, {"gamesOnly", c.gamesOnly}, {"trayIcon", c.trayIcon},
                              {"hotkeys", c.hotkeys}, {"autostart", c.autostart}, {"language", c.language},
-                             {"appTheme", c.appTheme}, {"updateCheck", c.updateCheck}}}};
+                             {"appTheme", c.appTheme}, {"updateCheck", c.updateCheck}, {"keyToggle", c.keyToggle},
+                             {"keyMove", c.keyMove}, {"keyBench", c.keyBench}}}};
 }
 
 bool ReadFile(const std::wstring& path, std::string& out) {
@@ -234,6 +240,39 @@ const Preset& PresetFor(const Config& c, const std::wstring& exeLower) {
     for (auto& p : c.presets) if (p.id == want) return p;
     for (auto& p : c.presets) if (p.id == c.activePreset) return p;
     return c.presets.front();
+}
+
+bool ParseHotkey(const std::string& text, UINT& mods, UINT& vk) {
+    mods = 0;
+    vk = 0;
+    size_t start = 0;
+    while (start <= text.size()) {
+        size_t plus = text.find('+', start);
+        std::string t = text.substr(start, plus == std::string::npos ? std::string::npos : plus - start);
+        start = plus == std::string::npos ? text.size() + 1 : plus + 1;
+        if (t == "Ctrl") mods |= MOD_CONTROL;
+        else if (t == "Shift") mods |= MOD_SHIFT;
+        else if (t == "Alt") mods |= MOD_ALT;
+        else if (t == "Win") mods |= MOD_WIN;
+        else if (vk) return false; // only one key
+        else if (t.size() == 1 && ((t[0] >= 'A' && t[0] <= 'Z') || (t[0] >= '0' && t[0] <= '9'))) vk = (UINT)t[0];
+        else if (t.size() >= 2 && t[0] == 'F' && std::all_of(t.begin() + 1, t.end(), ::isdigit)) {
+            int n = atoi(t.c_str() + 1);
+            if (n < 1 || n > 24) return false;
+            vk = VK_F1 + n - 1;
+        }
+        else if (t == "Insert") vk = VK_INSERT;
+        else if (t == "Delete") vk = VK_DELETE;
+        else if (t == "Home") vk = VK_HOME;
+        else if (t == "End") vk = VK_END;
+        else if (t == "PageUp") vk = VK_PRIOR;
+        else if (t == "PageDown") vk = VK_NEXT;
+        else if (t == "Pause") vk = VK_PAUSE;
+        else if (t == "ScrollLock") vk = VK_SCROLL;
+        else return false;
+    }
+    // need a key and at least one modifier, so normal typing in games is never caught
+    return vk != 0 && mods != 0;
 }
 
 UINT CommandMessage() {

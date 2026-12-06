@@ -3,9 +3,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:">
 <title>Fjordpulse</title>
-<link rel="icon" href="/icon.png">
+<link rel="icon" href="icon.png">
 <style>
 :root{--bg:#0d0f15;--bg2:#12151d;--panel:#161a24;--panel2:#1b2030;--hover:#20263a;--line:#242a3a;--line2:#2e3550;--text:#e8ebf4;--text2:#a3abc2;--text3:#6c7593;--accent:#7c6cff;--accent-soft:rgba(124,108,255,.22);--ok:#3fd6a0;--warn:#f0b54a;--err:#ff6b6b}
 *{box-sizing:border-box}
@@ -115,7 +115,7 @@ a:hover{text-decoration:underline}
 <body>
 <div class="app">
   <nav class="side" aria-label="Sections">
-    <div class="brand"><img src="/icon.png" alt="">Fjordpulse</div>
+    <div class="brand"><img src="icon.png" alt="">Fjordpulse</div>
     <div id="nav"></div>
     <div class="statusCard" id="statusCard"></div>
   </nav>
@@ -124,8 +124,7 @@ a:hover{text-decoration:underline}
 <div class="toast" id="toast" role="status"></div>
 <script>
 'use strict';
-const TOKEN = (location.hash.match(/t=([0-9a-f]+)/) || [])[1] || '';
-const APP_THEMES = /*THEMES*/[];
+const APP_THEMES = [{"id":"midnight","name":"Midnight","mode":"dark","bg":"#0d0f15","bg2":"#12151d","panel":"#161a24","panel2":"#1b2030","hover":"#20263a","line":"#242a3a","line2":"#2e3550","text":"#e8ebf4","text2":"#a3abc2","text3":"#6c7593","accent":"#7c6cff"},{"id":"daylight","name":"Daylight","mode":"light","bg":"#eef0f6","bg2":"#f6f7fb","panel":"#ffffff","panel2":"#f4f5fa","hover":"#eceef6","line":"#e1e4ee","line2":"#d3d7e5","text":"#171a26","text2":"#4d5470","text3":"#7c829a","accent":"#5b4be6"},{"id":"nordlys","name":"Nordlys","mode":"dark","bg":"#0e141b","bg2":"#121a23","panel":"#16212c","panel2":"#1b2835","hover":"#213242","line":"#22303e","line2":"#2c3e50","text":"#e4eef5","text2":"#9fb3c4","text3":"#6a8194","accent":"#3fd6b8"},{"id":"fjord","name":"Fjord","mode":"light","bg":"#e6edf3","bg2":"#eff4f8","panel":"#fbfdff","panel2":"#edf3f8","hover":"#e2eaf2","line":"#d6e0ea","line2":"#c4d2df","text":"#122333","text2":"#3f566b","text3":"#6c8195","accent":"#2a78d4"},{"id":"forest","name":"Forest","mode":"dark","bg":"#0d1310","bg2":"#111915","panel":"#16201b","panel2":"#1b2822","hover":"#22322a","line":"#23302a","line2":"#2e3f36","text":"#e5efe9","text2":"#a1b6aa","text3":"#6b8275","accent":"#4fc77f"},{"id":"ember","name":"Ember","mode":"dark","bg":"#14100d","bg2":"#1a1410","panel":"#211a15","panel2":"#29201a","hover":"#33281f","line":"#33281f","line2":"#45372b","text":"#f3ebe4","text2":"#c2ad9c","text3":"#8d7766","accent":"#ff8a3d"},{"id":"synthwave","name":"Synthwave","mode":"dark","bg":"#120d20","bg2":"#171028","panel":"#1d1533","panel2":"#251b40","hover":"#2e224f","line":"#2d2248","line2":"#3d2e60","text":"#f2eaff","text2":"#b7a6d9","text3":"#8170a6","accent":"#ff4fa3"},{"id":"terminal","name":"Terminal","mode":"dark","bg":"#050806","bg2":"#080c09","panel":"#0c120e","panel2":"#101812","hover":"#15201a","line":"#16231b","line2":"#1f3326","text":"#c8f7d4","text2":"#86c99a","text3":"#558a66","accent":"#33e070"},{"id":"paper","name":"Paper","mode":"light","bg":"#efe9dd","bg2":"#f6f1e7","panel":"#fffcf5","panel2":"#f4eee2","hover":"#ece4d4","line":"#e2d8c5","line2":"#d4c7b0","text":"#2a2118","text2":"#5f5040","text3":"#8a7a66","accent":"#c25a2c"},{"id":"contrast","name":"High contrast","mode":"dark","bg":"#000000","bg2":"#000000","panel":"#0b0b0b","panel2":"#141414","hover":"#262626","line":"#5c5c5c","line2":"#8a8a8a","text":"#ffffff","text2":"#e6e6e6","text3":"#c2c2c2","accent":"#ffd400"},{"id":"fjordnatt","name":"Fjord Night","mode":"dark","bg":"#0b1020","bg2":"#0f1528","panel":"#151d35","panel2":"#1a2340","hover":"#212c4d","line":"#222c48","line2":"#2d3a5e","text":"#e6ebfa","text2":"#a4afd0","text3":"#6d79a0","accent":"#7aa2ff"},{"id":"morgengry","name":"Dawn","mode":"light","bg":"#f7ece8","bg2":"#fbf3f0","panel":"#fffaf8","panel2":"#f8eeea","hover":"#f2e3de","line":"#ecdcd6","line2":"#dfcac3","text":"#2b1d22","text2":"#6a4f57","text3":"#94787f","accent":"#d9506f"},{"id":"havdyp","name":"Deep Sea","mode":"dark","bg":"#061418","bg2":"#08191e","panel":"#0c2229","panel2":"#102b33","hover":"#15363f","line":"#15333b","line2":"#1d4550","text":"#e0f4f5","text2":"#94c2c6","text3":"#5d8c91","accent":"#2ec4c4"},{"id":"nebula","name":"Nebula","mode":"dark","bg":"#0c0716","bg2":"#110a1e","panel":"#170f29","panel2":"#1d1434","hover":"#261a43","line":"#261b3f","line2":"#352656","text":"#f0e9ff","text2":"#b3a3d6","text3":"#7b6ba0","accent":"#b06bff"},{"id":"dunes","name":"Dunes","mode":"light","bg":"#f3e9d8","bg2":"#f8f1e4","panel":"#fffaf1","panel2":"#f5ecdc","hover":"#eee1ca","line":"#e6d7bd","line2":"#d8c4a2","text":"#2e2315","text2":"#66543b","text3":"#8d7a58","accent":"#c4741f"},{"id":"glacier","name":"Glacier","mode":"light","bg":"#e8f2f7","bg2":"#f1f7fa","panel":"#fbfeff","panel2":"#edf5f9","hover":"#e1eef4","line":"#d3e5ee","line2":"#bdd6e3","text":"#102631","text2":"#3e5f6e","text3":"#66858f","accent":"#1590b8"},{"id":"blossom","name":"Blossom","mode":"light","bg":"#f8eaf0","bg2":"#fcf2f6","panel":"#fffbfd","panel2":"#f9edf3","hover":"#f3e1ea","line":"#efd8e3","line2":"#e2c3d2","text":"#2c1724","text2":"#6b4a5c","text3":"#957384","accent":"#d0437f"},{"id":"moss","name":"Moss","mode":"dark","bg":"#0c120c","bg2":"#101810","panel":"#162016","panel2":"#1b281b","hover":"#223222","line":"#223022","line2":"#2d402d","text":"#e7f0e2","text2":"#a7bb9e","text3":"#718669","accent":"#9acd5a"}];
 // Overlay colour themes: keep in sync with kThemes in src/overlay.cpp
 const OV_THEMES = [
   {id:'classic',  name:'Classic',     bg:'#080A0E', value:'#FFB340', unit:'#FFD9A0', big:'#FFFFFF', l:{fps:'#FFFFFF',gpu:'#7DFF7A',vram:'#C6FF5C',cpu:'#5CC8FF',ram:'#FF8FF0',time:'#FFFFFF'}, graph:'#7DFF7A', shadow:'#000'},
@@ -157,7 +156,7 @@ const STR = {
     rulesIntro:'Pick a preset for specific games. When that game is in front, the overlay switches to it automatically.', addFromRunning:'Add a running game', browse:'Browse for .exe…', noRules:'No game rules yet.', chooseApp:'Choose a running app…', remove:'Remove', defaultPreset:'Other games use the active preset',
     benchIntro:'Press Ctrl+Shift+F12 in a game to start recording, and again to stop. Results are saved as CSV files.', openFolder:'Open folder', refresh:'Refresh', noBench:'No benchmarks yet.', game:'Game', date:'Date', duration:'Length', avg:'Average', low1:'1% low', low01:'0.1% low', show2:'Show',
     general:'General', autostart:'Start the overlay with Windows', autostartHint:'Starts with admin rights, without a prompt, when you sign in.', tray:'Show tray icon', trayHint:'Turn off to keep the overlay completely out of sight. Open this app to change settings.', gamesOnly:'Only show over fullscreen games', hotkeysOn:'Keyboard shortcuts', appearance:'App theme', language:'Language', auto:'Automatic', updates:'Updates', updateCheck:'Check for updates once a day', checkNow:'Check now', upToDate:'You have the latest version.', updateAvail:'A new version is available:', download:'Download', about:'About',
-    k_toggle:'Show or hide the overlay', k_move:'Move the overlay', k_bench:'Start or stop a benchmark',
+    k_toggle:'Turn the overlay on or off', k_move:'Move the overlay', k_bench:'Start or stop a benchmark', change:'Change', pressKeys:'Press the new shortcut…', keyRule:'Use Ctrl, Shift, Alt or Win together with a key.', keyTaken:'Another program already uses this shortcut. Pick a different one.', keyDup:'That shortcut is already used for something else in Fjordpulse.', reset:'Reset',
     saved:'Saved', startFailed:'The overlay could not start.', cancelled:'Admin rights were declined, so the overlay did not start.', sensors:'Sensors', gpuNone:'No GPU sensors found', fpsNow:'now', noGame:'No game in front', aboutText:'FPS and hardware stats over your games. Part of the Fjord family: Runfjord, Fjordlock, Fjordwatch and Nightdock.', license:'MIT License. © 2026 Jonas Olsen-Sund (LastJaegerVA).',
   },
   nb: {
@@ -172,24 +171,45 @@ const STR = {
     rulesIntro:'Velg et forhåndsvalg for bestemte spill. Når spillet er i forgrunnen, bytter overlayet automatisk.', addFromRunning:'Legg til et spill som kjører', browse:'Bla etter .exe…', noRules:'Ingen spillregler ennå.', chooseApp:'Velg en app som kjører…', remove:'Fjern', defaultPreset:'Andre spill bruker det aktive forhåndsvalget',
     benchIntro:'Trykk Ctrl+Shift+F12 i et spill for å starte opptaket, og igjen for å stoppe. Resultatene lagres som CSV-filer.', openFolder:'Åpne mappe', refresh:'Oppdater', noBench:'Ingen benchmarks ennå.', game:'Spill', date:'Dato', duration:'Lengde', avg:'Snitt', low1:'1 % lav', low01:'0,1 % lav', show2:'Vis',
     general:'Generelt', autostart:'Start overlayet med Windows', autostartHint:'Starter med administratorrettigheter, uten spørsmål, når du logger på.', tray:'Vis ikon i systemstatusfeltet', trayHint:'Slå av for å holde overlayet helt ute av syne. Åpne denne appen for å endre innstillinger.', gamesOnly:'Vis bare over spill i fullskjerm', hotkeysOn:'Hurtigtaster', appearance:'Apptema', language:'Språk', auto:'Automatisk', updates:'Oppdateringer', updateCheck:'Se etter oppdateringer én gang om dagen', checkNow:'Se etter nå', upToDate:'Du har den nyeste versjonen.', updateAvail:'En ny versjon er tilgjengelig:', download:'Last ned', about:'Om',
-    k_toggle:'Vis eller skjul overlayet', k_move:'Flytt overlayet', k_bench:'Start eller stopp en benchmark',
+    k_toggle:'Slå overlayet av eller på', k_move:'Flytt overlayet', k_bench:'Start eller stopp en benchmark', change:'Endre', pressKeys:'Trykk den nye hurtigtasten…', keyRule:'Bruk Ctrl, Shift, Alt eller Win sammen med en tast.', keyTaken:'Et annet program bruker allerede denne hurtigtasten. Velg en annen.', keyDup:'Den hurtigtasten brukes allerede til noe annet i Fjordpulse.', reset:'Tilbakestill',
     saved:'Lagret', startFailed:'Overlayet kunne ikke starte.', cancelled:'Administratorrettigheter ble avslått, så overlayet startet ikke.', sensors:'Sensorer', gpuNone:'Fant ingen GPU-sensorer', fpsNow:'nå', noGame:'Ingen spill i forgrunnen', aboutText:'FPS og maskinvareverdier over spillene dine. En del av Fjord-familien: Runfjord, Fjordlock, Fjordwatch og Nightdock.', license:'MIT-lisens. © 2026 Jonas Olsen-Sund (LastJaegerVA).',
   }
 };
 
-let S = {cfg:null, status:{}, monitors:[], version:'', page:'overlay', edit:null, apps:[], bench:[], update:null};
+const STR_LINUX = {
+  en: {
+    running:'Overlay on for all games', stopped:'Overlay off', start:'Turn on for all games', stop:'Turn off',
+    canClose:'Close this app any time. MangoHud draws the overlay in your games.',
+    notRunning:'The overlay is off for games.', notRunningHint:'Turns on MangoHud for all Vulkan and OpenGL games, Steam and Proton included. Log out and back in once afterwards.',
+    relogin:'Done. Log out and back in once for it to reach all games.', noMango:'MangoHud is not installed. Install it with: sudo pacman -S mangohud',
+    posHint:'Click a dot to snap, drag the box, or type exact pixels. MangoHud draws it inside the game window.',
+    benchIntro:'Press Ctrl+Shift+F12 in a game to start a MangoHud log, and again to stop. Results show up here.',
+    sensors:'Overlay engine', linuxNote:'On Linux, MangoHud draws the overlay from these settings. It looks close to this preview.',
+  },
+  nb: {
+    running:'Overlay på for alle spill', stopped:'Overlay av', start:'Slå på for alle spill', stop:'Slå av',
+    canClose:'Du kan lukke appen når som helst. MangoHud tegner overlayet i spillene.',
+    notRunning:'Overlayet er av for spill.', notRunningHint:'Slår på MangoHud for alle Vulkan- og OpenGL-spill, også Steam og Proton. Logg ut og inn igjen én gang etterpå.',
+    relogin:'Ferdig. Logg ut og inn igjen én gang så det gjelder alle spill.', noMango:'MangoHud er ikke installert. Installer med: sudo pacman -S mangohud',
+    posHint:'Klikk en prikk for å feste, dra boksen, eller skriv inn nøyaktige piksler. MangoHud tegner det inne i spillvinduet.',
+    benchIntro:'Trykk Ctrl+Shift+F12 i et spill for å starte en MangoHud-logg, og igjen for å stoppe. Resultatene vises her.',
+    sensors:'Overlay-motor', linuxNote:'På Linux tegner MangoHud overlayet ut fra disse innstillingene. Det ser omtrent ut som forhåndsvisningen.',
+  }
+};
+const UPD = {
+  en: {available:'Update available', update:'Update', updating:'Updating…', copied:'Command copied', copyCmd:'Copy command', updFailed:'Update failed'},
+  nb: {available:'Oppdatering tilgjengelig', update:'Oppdater', updating:'Oppdaterer…', copied:'Kommando kopiert', copyCmd:'Kopier kommando', updFailed:'Oppdateringen mislyktes'},
+};
+let S = {cfg:null, platform:'windows', progress:null, status:{}, monitors:[], version:'', page:'overlay', edit:null, apps:[], bench:[], update:null};
 let lastLocalChange = 0, saveTimer = null, dragging = false;
 
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function lang(){ const l = S.cfg?.general?.language || 'auto'; if (l === 'nb' || l === 'en') return l; return /^(nb|no|nn)/i.test(navigator.language) ? 'nb' : 'en'; }
-const t = k => (STR[lang()] || STR.en)[k] ?? STR.en[k] ?? k;
+const t = k => (S.platform === 'linux' && STR_LINUX[lang()][k]) || UPD[lang()][k] || (STR[lang()] || STR.en)[k] || STR.en[k] || k;
+const linux = () => S.platform === 'linux';
 
-async function api(path, body){
-  const r = await fetch('/api/' + path, {method: body === undefined ? 'GET' : 'POST', headers: {'X-Fjordpulse-Token': TOKEN, 'Content-Type':'application/json'}, body: body === undefined ? undefined : JSON.stringify(body)});
-  if (!r.ok) throw new Error('HTTP ' + r.status);
-  return r.json();
-}
+async function api(path, body){ return window.fjordpulse.api(path, body); }
 function toast(msg){ const el = $('#toast'); el.textContent = msg; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 1800); }
 
 function save(immediate){
@@ -236,12 +256,22 @@ function renderStatus(){
   if (on) {
     html += `<div>${esc(st.gpu || t('gpuNone'))}</div>`;
     if (st.sensors) html += `<div class="muted">${esc(t('sensors'))}: ${esc(st.sensors)}</div>`;
-    html += `<div>${st.active && st.game ? esc(st.game) + ' · ' + esc(st.api || '') + ' · <b>' + esc(st.fps) + '</b> FPS' : '<span class="muted">' + esc(t('noGame')) + '</span>'}</div>`;
+    if (!linux()) html += `<div>${st.active && st.game ? esc(st.game) + ' · ' + esc(st.api || '') + ' · <b>' + esc(st.fps) + '</b> FPS' : '<span class="muted">' + esc(t('noGame')) + '</span>'}</div>`;
     if (st.fpsError) html += `<div style="color:var(--err)">${esc(st.fpsError)}</div>`;
     html += `<div class="muted">${esc(t('canClose'))}</div>`;
     html += `<button class="btn small" data-act="stop">${esc(t('stop'))}</button>`;
   } else {
     html += `<button class="btn small primary" data-act="start">${esc(t('start'))}</button>`;
+  }
+  if (!linux() && st.running && (st.hotkeysTaken || []).length) html += `<div style="color:var(--warn)">${esc(t('keyTaken'))}</div>`;
+  if (linux() && st.mangohud === false) html += `<div style="color:var(--warn)">${esc(t('noMango'))}</div>`;
+  const u = S.update;
+  if (u && u.newer) {
+    html += `<div style="border-top:1px solid var(--line);padding-top:8px;margin-top:2px"><b style="color:var(--text)">${esc(t('available'))}: v${esc(u.latest)}</b></div>`;
+    if (S.progress != null) html += `<div>${esc(t('updating'))} ${Math.round(S.progress * 100)}%</div>`;
+    else if (u.canInstall) html += `<button class="btn small primary" data-act="installUpdate">${esc(t('update'))}</button>`;
+    else html += `<button class="btn small" data-act="releases">${esc(t('download'))}</button>`;
+    if (u.command) html += `<button class="btn small" data-act="copyCmd">${esc(t('copyCmd'))}</button>`;
   }
   $('#statusCard').innerHTML = html;
 }
@@ -312,18 +342,18 @@ function pageOverlay(){
     <select id="editSel" aria-label="${esc(t('editing'))}">${S.cfg.presets.map(x => `<option value="${esc(x.id)}" ${x.id === p.id ? 'selected' : ''}>${esc(x.name)}${x.id === S.cfg.activePreset ? ' (' + esc(t('active')) + ')' : ''}</option>`).join('')}</select>
     ${isActive ? `<span class="badge">${esc(t('active'))}</span>` : `<button class="btn primary" data-act="activate" data-id="${esc(p.id)}">${esc(t('makeActive'))}</button>`}
     <span class="sp"></span>
-    <button class="btn ${st.moveMode ? 'on' : ''}" data-act="move" ${st.running ? '' : 'disabled'}>${esc(st.moveMode ? t('moving') : t('moveOnScreen'))}</button></div>`;
+    ${linux() ? '' : `<button class="btn ${st.moveMode ? 'on' : ''}" data-act="move" ${st.running ? '' : 'disabled'}>${esc(st.moveMode ? t('moving') : t('moveOnScreen'))}</button>`}</div>`;
   h += `<div class="grid2"><div class="card"><h2>${esc(t('show'))}</h2><div class="toggles">${ITEMS.map(k =>
       `<label class="tg">${esc(t('i_' + k))}<span class="sw"><input type="checkbox" data-item="${k}" ${p.items[k] ? 'checked' : ''}><span></span></span></label>`).join('')}</div></div>`;
   h += `<div class="card"><h2>${esc(t('look'))}</h2><div class="chips">${OV_THEMES.map(x =>
       `<button class="chip ${x.id === p.theme ? 'on' : ''}" data-ovtheme="${x.id}"><i style="background:${x.l ? x.l.gpu : x.a}"></i>${esc(x.name)}</button>`).join('')}</div>
       <div class="slider"><span>${esc(t('size'))}</span><input type="range" min="60" max="250" step="5" value="${Math.round(p.scale * 100)}" data-range="scale"><span class="val" id="v_scale">${Math.round(p.scale * 100)}%</span></div>
       <div class="slider"><span>${esc(t('background'))}</span><input type="range" min="0" max="100" step="5" value="${p.opacity}" data-range="opacity"><span class="val" id="v_opacity">${p.opacity}%</span></div>
-      <h2 style="margin-top:18px">${esc(t('preview'))}</h2><div class="preview" id="preview">${previewHtml(p, Math.min(1, p.scale))}</div></div></div>`;
+      <h2 style="margin-top:18px">${esc(t('preview'))}</h2><div class="preview" id="preview">${previewHtml(p, Math.min(1, p.scale))}</div>${linux() ? `<p class="hint">${esc(t('linuxNote'))}</p>` : ''}</div></div>`;
   const mons = S.monitors.length ? S.monitors : [{index:0, primary:true, w:1920, h:1080}];
   h += `<div class="card" style="margin-top:16px"><h2>${esc(t('position'))}</h2>
-    <div class="row" style="margin-bottom:10px">${esc(t('monitor'))}
-      <select id="monSel">${mons.map(m => `<option value="${m.index}" ${m.index === p.monitor ? 'selected' : ''}>${m.index === 0 ? esc(t('primary')) : esc(t('display')) + ' ' + m.index + (m.primary ? ' (' + esc(t('primary')) + ')' : '')} · ${m.w}×${m.h}</option>`).join('')}</select>
+    <div class="row" style="margin-bottom:10px">${linux() ? '' : esc(t('monitor'))}
+      <select id="monSel" ${linux() ? 'hidden' : ''}>${mons.map(m => `<option value="${m.index}" ${m.index === p.monitor ? 'selected' : ''}>${m.index === 0 ? esc(t('primary')) : esc(t('display')) + ' ' + m.index + (m.primary ? ' (' + esc(t('primary')) + ')' : '')} · ${m.w}×${m.h}</option>`).join('')}</select>
       <span class="sp"></span>${esc(t('offset'))} X <input class="input num" type="number" id="posX" value="${p.x}"> Y <input class="input num" type="number" id="posY" value="${p.y}"> px</div>
     <div class="screen" id="screen"><div class="grid"></div></div>
     <p class="hint">${esc(t('posHint'))}</p></div>`;
@@ -354,6 +384,7 @@ function drawScreen(){
   scr.style.height = H + 'px';
   scr.querySelectorAll('.snap,.ovbox').forEach(e => e.remove());
   ANCH.forEach(a => {
+    if (linux() && a === 'mc') return;
     const d = document.createElement('button');
     d.className = 'snap' + (p.anchor === a ? ' on' : '');
     d.dataset.anchor = a;
@@ -434,8 +465,9 @@ function pageRules(){
 
 // ---------------------------------------------------------------- benchmarks page
 function pageBench(){
+  const benchKey = S.cfg.general.keyBench || 'Ctrl+Shift+F12';
   let h = `<div class="head"><h1>${esc(t('bench'))}</h1><span class="sp"></span><button class="btn" data-act="benchRefresh">${esc(t('refresh'))}</button><button class="btn" data-act="benchFolder">${esc(t('openFolder'))}</button></div>
-    <p class="hint" style="margin:-8px 0 16px;font-size:13.5px">${esc(t('benchIntro'))}</p>`;
+    <p class="hint" style="margin:-8px 0 16px;font-size:13.5px">${esc(t('benchIntro').replace('Ctrl+Shift+F12', benchKey))}</p>`;
   if (!S.bench.length) return h + `<div class="empty">${esc(t('noBench'))}</div>`;
   const rows = [...S.bench].sort((a, b) => String(b.date).localeCompare(String(a.date)));
   const n = v => v == null ? '–' : Math.round(v);
@@ -450,19 +482,54 @@ function pageSettings(){
   const g = S.cfg.general;
   const tog = (key, label, hint) => `<label class="tg" style="padding:8px 0">${esc(label)}<span class="sw"><input type="checkbox" data-gen="${key}" ${g[key] ? 'checked' : ''}><span></span></span></label>${hint ? `<p class="hint" style="margin:-4px 0 6px">${esc(hint)}</p>` : ''}`;
   let h = `<div class="head"><h1>${esc(t('settings'))}</h1></div><div class="grid2"><div class="card"><h2>${esc(t('general'))}</h2>
-    ${tog('autostart', t('autostart'), t('autostartHint'))}${tog('trayIcon', t('tray'), t('trayHint'))}${tog('gamesOnly', t('gamesOnly'))}${tog('hotkeys', t('hotkeysOn'))}
-    <div class="keys" style="margin-top:8px"><span><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F10</kbd></span><span>${esc(t('k_toggle'))}</span><span><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F11</kbd></span><span>${esc(t('k_move'))}</span><span><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F12</kbd></span><span>${esc(t('k_bench'))}</span></div></div>
+    ${linux() ? '' : tog('autostart', t('autostart'), t('autostartHint')) + tog('trayIcon', t('tray'), t('trayHint')) + tog('gamesOnly', t('gamesOnly')) + tog('hotkeys', t('hotkeysOn'))}
+    ${keysHtml()}</div>
     <div class="card"><h2>${esc(t('language'))}</h2><select id="langSel"><option value="auto" ${g.language === 'auto' ? 'selected' : ''}>${esc(t('auto'))}</option><option value="en" ${g.language === 'en' ? 'selected' : ''}>English</option><option value="nb" ${g.language === 'nb' ? 'selected' : ''}>Norsk (bokmål)</option></select>
     <h2 style="margin-top:20px">${esc(t('updates'))}</h2>${tog('updateCheck', t('updateCheck'))}
     <div class="row"><button class="btn small" data-act="checkUpdate">${esc(t('checkNow'))}</button><span id="updMsg">${updMsg()}</span></div>
-    <h2 style="margin-top:20px">${esc(t('about'))}</h2><div class="row" style="align-items:flex-start"><img src="/icon.png" width="44" height="44" alt="" style="border-radius:10px"><div><b>Fjordpulse ${esc(S.version)}</b><div class="hint" style="margin:2px 0">${esc(t('aboutText'))}</div><div class="hint" style="margin:2px 0">${esc(t('license'))} <a data-act="github">GitHub</a></div></div></div></div></div>
+    <h2 style="margin-top:20px">${esc(t('about'))}</h2><div class="row" style="align-items:flex-start"><img src="icon.png" width="44" height="44" alt="" style="border-radius:10px"><div><b>Fjordpulse ${esc(S.version)}</b><div class="hint" style="margin:2px 0">${esc(t('aboutText'))}</div><div class="hint" style="margin:2px 0">${esc(t('license'))} <a data-act="github">GitHub</a></div></div></div></div></div>
     <div class="card" style="margin-top:16px"><h2>${esc(t('appearance'))}</h2><div class="themes">${APP_THEMES.map(x =>
       `<button class="th ${x.id === g.appTheme ? 'on' : ''}" data-apptheme="${x.id}"><div class="sw2" style="background:${x.bg}"><b style="width:40%;background:${x.accent}"></b><b style="width:25%;background:${x.text3}"></b><b style="width:15%;background:${x.panel2}"></b></div><div class="nm">${esc(x.name)}</div></button>`).join('')}</div></div>`;
   return h;
 }
+const KEY_DEFAULTS = {keyToggle:'Ctrl+Shift+F10', keyMove:'Ctrl+Shift+F11', keyBench:'Ctrl+Shift+F12'};
+const kbdHtml = k => String(k).split('+').map(p => `<kbd>${esc(p)}</kbd>`).join('+');
+function keysHtml(){
+  const g = S.cfg.general, taken = (S.status && S.status.hotkeysTaken) || [];
+  const rows = [['keyToggle','toggle','k_toggle'], ...(linux() ? [] : [['keyMove','move','k_move']]), ['keyBench','bench','k_bench']];
+  let h = `<h2 style="margin-top:16px">${esc(t('hotkeysOn'))}</h2><div class="keys" style="grid-template-columns:auto 1fr auto">`;
+  for (const [key, id, label] of rows) {
+    const editing = S.keyEdit === key;
+    h += `<span>${editing ? `<i style="color:var(--accent)">${esc(t('pressKeys'))}</i>` : kbdHtml(g[key])}</span><span>${esc(t(label))}${!linux() && S.status.running && taken.includes(id) ? `<div style="color:var(--warn);font-size:12.5px">${esc(t('keyTaken'))}</div>` : ''}</span>
+      <span><button class="btn small" data-act="editKey" data-key="${key}">${esc(t('change'))}</button>${g[key] !== KEY_DEFAULTS[key] ? ` <button class="btn small" data-act="resetKey" data-key="${key}">${esc(t('reset'))}</button>` : ''}</span>`;
+  }
+  return h + `</div>${S.keyMsg ? `<p class="hint" style="color:var(--warn)">${esc(S.keyMsg)}</p>` : ''}`;
+}
+// Records the next key combination while a shortcut is being changed.
+const CODE_KEYS = {Insert:'Insert', Delete:'Delete', Home:'Home', End:'End', PageUp:'PageUp', PageDown:'PageDown', Pause:'Pause', ScrollLock:'ScrollLock'};
+document.addEventListener('keydown', e => {
+  if (!S.keyEdit) return;
+  e.preventDefault(); e.stopPropagation();
+  if (e.key === 'Escape') { S.keyEdit = null; S.keyMsg = ''; render(); return; }
+  let key = null;
+  if (/^Key[A-Z]$/.test(e.code)) key = e.code.slice(3);
+  else if (/^Digit[0-9]$/.test(e.code)) key = e.code.slice(5);
+  else if (/^F([1-9]|1[0-9]|2[0-4])$/.test(e.code)) key = e.code;
+  else if (CODE_KEYS[e.code]) key = CODE_KEYS[e.code];
+  if (!key) return; // a modifier on its own: wait for the key
+  const mods = [e.ctrlKey && 'Ctrl', e.shiftKey && 'Shift', e.altKey && 'Alt', e.metaKey && 'Win'].filter(Boolean);
+  if (!mods.length) { S.keyMsg = t('keyRule'); render(); return; }
+  const combo = [...mods, key].join('+');
+  const g = S.cfg.general;
+  if (Object.keys(KEY_DEFAULTS).some(k => k !== S.keyEdit && g[k] === combo)) { S.keyMsg = t('keyDup'); render(); return; }
+  g[S.keyEdit] = combo; S.keyEdit = null; S.keyMsg = '';
+  save(true); render(); setTimeout(poll, 1200);
+}, true);
+
 function updMsg(){
   const u = S.update; if (!u) return '';
-  if (u.latest && u.latest.replace(/^v/, '') !== S.version) return `${esc(t('updateAvail'))} <b>${esc(u.latest)}</b> <a data-act="releases">${esc(t('download'))}</a>`;
+  if (u.ok === false) return esc(u.error || t('updFailed'));
+  if (u.newer) return `${esc(t('updateAvail'))} <b>v${esc(u.latest)}</b> ${u.canInstall ? `<a data-act="installUpdate">${esc(t('update'))}</a>` : `<a data-act="releases">${esc(t('download'))}</a>`}`;
   return esc(t('upToDate'));
 }
 
@@ -479,10 +546,20 @@ document.addEventListener('click', async e => {
   switch (el.dataset.act) {
     case 'start': {
       const r = await api('overlay/start', {}).catch(() => ({ok:false}));
-      if (!r.ok) toast(r.cancelled ? t('cancelled') : t('startFailed'));
+      if (!r.ok) toast(r.error === 'mangohud' ? t('noMango') : r.cancelled ? t('cancelled') : t('startFailed'));
+      else if (r.relogin) toast(t('relogin'));
       setTimeout(poll, 1500); setTimeout(poll, 4000); break;
     }
-    case 'stop': await api('overlay/stop', {}).catch(() => {}); setTimeout(poll, 800); break;
+    case 'stop': { const r = await api('overlay/stop', {}).catch(() => ({})); if (r.relogin) toast(t('relogin')); setTimeout(poll, 800); break; }
+    case 'installUpdate': {
+      S.progress = 0; renderStatus();
+      const r = await api('update/install', {}).catch(e => ({ok:false, error:String(e)}));
+      if (!r.ok) { S.progress = null; renderStatus(); toast(r.error || t('updFailed')); }
+      break;
+    }
+    case 'editKey': S.keyEdit = el.dataset.key; S.keyMsg = ''; render(); break;
+    case 'resetKey': S.cfg.general[el.dataset.key] = KEY_DEFAULTS[el.dataset.key]; S.keyEdit = null; save(true); render(); break;
+    case 'copyCmd': try { await navigator.clipboard.writeText(S.update.command); toast(t('copied')); } catch {} break;
     case 'move': await api('overlay/move', {on: !S.status.moveMode}).catch(() => {}); setTimeout(poll, 300); break;
     case 'activate': S.cfg.activePreset = id; save(); render(); break;
     case 'editPreset': S.edit = id; S.page = 'overlay'; render(); break;
@@ -512,7 +589,7 @@ document.addEventListener('click', async e => {
     case 'benchFolder': api('open', {what:'benchmarks'}); break;
     case 'benchShow': api('open', {what:'benchmark', file: el.dataset.file}); break;
     case 'benchDel': if (confirm(t('del') + '?')) { await api('benchmark/delete', {file: el.dataset.file}).catch(() => {}); loadBench(); } break;
-    case 'checkUpdate': S.update = await api('update', {}).catch(() => ({})); if (!S.update.latest) S.update = {latest: S.version}; render(); break;
+    case 'checkUpdate': S.update = await api('update', {}).catch(e => ({ok:false, error:String(e)})); render(); break;
     case 'releases': api('open', {what:'releases'}); break;
     case 'github': api('open', {what:'github'}); break;
   }
@@ -552,7 +629,7 @@ async function poll(){
   try {
     const r = await api('state');
     const prev = JSON.stringify([S.status.running, S.status.moveMode, S.status.active, S.status.fps, S.status.game, S.status.fpsError, S.status.preset]);
-    S.status = r.status || {}; S.monitors = r.monitors || []; S.version = r.version;
+    S.status = r.status || {}; S.monitors = r.monitors || []; S.version = r.version; S.platform = r.platform || S.platform;
     let changed = prev !== JSON.stringify([S.status.running, S.status.moveMode, S.status.active, S.status.fps, S.status.game, S.status.fpsError, S.status.preset]);
     // Pick up changes made elsewhere (tray menu, dragging the real overlay), unless the user is editing.
     if (!dragging && Date.now() - lastLocalChange > 2500 && JSON.stringify(r.config) !== JSON.stringify(S.cfg)) { S.cfg = r.config; changed = true; }
@@ -561,13 +638,14 @@ async function poll(){
 }
 async function init(){
   const r = await api('state');
-  S.cfg = r.config; S.status = r.status || {}; S.monitors = r.monitors || []; S.version = r.version;
+  S.cfg = r.config; S.status = r.status || {}; S.monitors = r.monitors || []; S.version = r.version; S.platform = r.platform || 'windows';
+  window.fjordpulse.onUpdateProgress(f => { S.progress = f; renderStatus(); });
   render();
   setInterval(poll, 2000);
   try {
     if (S.cfg.general.updateCheck && Date.now() - (+localStorage.getItem('fp.updCheck') || 0) > 86400000) {
       localStorage.setItem('fp.updCheck', Date.now());
-      const u = await api('update', {}); if (u.latest && u.latest.replace(/^v/, '') !== S.version) { S.update = u; toast(t('updateAvail') + ' ' + u.latest); }
+      const u = await api('update', {}); if (u.ok && u.newer) { S.update = u; renderStatus(); toast(t('updateAvail') + ' v' + u.latest); }
     }
   } catch {}
 }

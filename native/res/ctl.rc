@@ -1,0 +1,8 @@
+#include <winuser.h>
+#include "resource.h"
+#define FP_DESC "Fjordpulse helper"
+#define FP_NAME "fjordpulse-ctl"
+#define FP_FILE "fjordpulse-ctl.exe"
+IDI_APP ICON "icon.ico"
+1 RT_MANIFEST "ctl.manifest"
+#include "version.rc.inc"

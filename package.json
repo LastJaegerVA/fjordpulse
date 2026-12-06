@@ -1,0 +1,65 @@
+{
+  "name": "fjordpulse",
+  "productName": "Fjordpulse",
+  "version": "1.0.0",
+  "description": "FPS, frame times and hardware stats over your games, without hooking into them.",
+  "main": "main.js",
+  "author": {
+    "name": "LastJaegerVA",
+    "email": "LastJaegerVA@users.noreply.github.com",
+    "url": "https://github.com/LastJaegerVA"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/LastJaegerVA/fjordpulse",
+  "scripts": {
+    "start": "electron .",
+    "dist:linux": "electron-builder --linux",
+    "dist:win": "electron-builder --win dir --x64"
+  },
+  "build": {
+    "appId": "io.github.lastjaegerva.fjordpulse",
+    "productName": "Fjordpulse",
+    "copyright": "Copyright © 2026 Jonas Olsen-Sund (LastJaegerVA)",
+    "icon": "build/icon.png",
+    "directories": { "output": "dist" },
+    "files": [
+      "main.js",
+      "preload.js",
+      "mangohud.js",
+      "renderer/**/*",
+      "build/icon.png",
+      "build/icons/**/*",
+      "LICENSE"
+    ],
+    "afterPack": "tools/after-pack.js",
+    "win": {
+      "target": ["dir"],
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "linux": {
+      "target": [
+        { "target": "AppImage", "arch": ["x64"] },
+        { "target": "pacman", "arch": ["x64"] }
+      ],
+      "category": "Game",
+      "syncDesktopName": true,
+      "artifactName": "Fjordpulse-Linux-${version}-x86_64.AppImage",
+      "icon": "build/icons",
+      "maintainer": "LastJaegerVA <LastJaegerVA@users.noreply.github.com>",
+      "synopsis": "FPS and hardware stats over your games (MangoHud presets)",
+      "executableName": "fjordpulse"
+    },
+    "pacman": {
+      "depends": ["gtk3", "nss", "alsa-lib", "libxss", "libnotify", "libxtst", "xdg-utils", "mangohud"],
+      "artifactName": "Fjordpulse-Linux-Arch-x86_64.pkg.tar.xz"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.4.1",
+    "electron-builder": "^26.18.0",
+    "resedit": "^2.0.3"
+  },
+  "desktopName": "fjordpulse.desktop",
+  "keywords": ["fps", "overlay", "mangohud", "benchmark", "gaming"]
+}

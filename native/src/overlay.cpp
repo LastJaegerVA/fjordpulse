@@ -81,6 +81,9 @@ FrameStats g_shown;          // numbers on screen, refreshed 4x per second
 ULONGLONG g_lastShown = 0, g_lastLows = 0;
 SensorData g_sensorData;
 
+std::string g_hotkeyState;              // what is registered now, to skip needless work
+std::vector<std::string> g_hotkeysTaken; // shortcuts another program already uses
+
 // benchmark
 bool g_benchOn = false;
 ULONGLONG g_benchStart = 0;
@@ -521,7 +524,7 @@ std::vector<Row> BuildRows(const cfg::Preset& p, const Theme& th) {
     if (g_moveMode) {
         Row r;
         r.type = Row::Message;
-        r.msg = T(L"Drag to move · Ctrl+Shift+F11 when done", L"Dra for å flytte · Ctrl+Shift+F11 når du er ferdig");
+        r.msg = std::wstring(T(L"Drag to move · ", L"Dra for å flytte · ")) + cfg::Widen(g_cfg.keyMove) + T(L" when done", L" når du er ferdig");
         r.msgColor = th.unit;
         rows.push_back(r);
     }
@@ -800,7 +803,7 @@ void WriteStatus(bool running) {
            {"moveMode", g_moveMode},
            {"benchmark", g_benchOn},
            {"autostartTask", g_taskExists},
-           {"overlayW", g_dibW}, {"overlayH", g_dibH},
+           {"overlayW", g_dibW}, {"overlayH", g_dibH}, {"hotkeysTaken", g_hotkeysTaken},
            {"time", (long long)time(nullptr)}};
     cfg::WriteFileAtomic(cfg::StatusPath(), j.dump());
 }
@@ -849,10 +852,10 @@ void ShowMenu() {
     AppendMenuW(m, MF_STRING, IdOpenApp, T(L"Open Fjordpulse", L"Åpne Fjordpulse"));
     SetMenuDefaultItem(m, IdOpenApp, FALSE);
     AppendMenuW(m, MF_SEPARATOR, 0, nullptr);
-    AppendMenuW(m, MF_STRING | (g_cfg.enabled ? MF_CHECKED : 0), IdShow, T(L"Show overlay\tCtrl+Shift+F10", L"Vis overlay\tCtrl+Shift+F10"));
-    AppendMenuW(m, MF_STRING | (g_moveMode ? MF_CHECKED : 0), IdMove, T(L"Move overlay\tCtrl+Shift+F11", L"Flytt overlay\tCtrl+Shift+F11"));
-    AppendMenuW(m, MF_STRING, IdBench, g_benchOn ? T(L"Stop benchmark\tCtrl+Shift+F12", L"Stopp benchmark\tCtrl+Shift+F12")
-                                                  : T(L"Start benchmark\tCtrl+Shift+F12", L"Start benchmark\tCtrl+Shift+F12"));
+    const std::wstring kt = L"\t" + cfg::Widen(g_cfg.keyToggle), km = L"\t" + cfg::Widen(g_cfg.keyMove), kb = L"\t" + cfg::Widen(g_cfg.keyBench);
+    AppendMenuW(m, MF_STRING | (g_cfg.enabled ? MF_CHECKED : 0), IdShow, (std::wstring(T(L"Show overlay", L"Vis overlay")) + kt).c_str());
+    AppendMenuW(m, MF_STRING | (g_moveMode ? MF_CHECKED : 0), IdMove, (std::wstring(T(L"Move overlay", L"Flytt overlay")) + km).c_str());
+    AppendMenuW(m, MF_STRING, IdBench, (std::wstring(g_benchOn ? T(L"Stop benchmark", L"Stopp benchmark") : T(L"Start benchmark", L"Start benchmark")) + kb).c_str());
     AppendMenuW(m, MF_POPUP, (UINT_PTR)pm, T(L"Preset", L"Forhåndsvalg"));
     AppendMenuW(m, MF_STRING, IdBenchFolder, T(L"Open benchmark folder", L"Åpne benchmark-mappen"));
     AppendMenuW(m, MF_SEPARATOR, 0, nullptr);
@@ -879,18 +882,22 @@ void ShowMenu() {
 }
 
 // ------------------------------------------------------------------ hotkeys
-bool g_hotkeysOn = false;
 void RegisterHotkeys() {
     if (!g_hwnd) return;
-    if (g_cfg.hotkeys == g_hotkeysOn) return;
+    const std::string want = g_cfg.hotkeys ? g_cfg.keyToggle + "|" + g_cfg.keyMove + "|" + g_cfg.keyBench : "off";
+    if (want == g_hotkeyState) return;
+    for (int i = 1; i <= 3; ++i) UnregisterHotKey(g_hwnd, i);
+    g_hotkeysTaken.clear();
     if (g_cfg.hotkeys) {
-        RegisterHotKey(g_hwnd, 1, MOD_CONTROL | MOD_SHIFT | MOD_NOREPEAT, VK_F10);
-        RegisterHotKey(g_hwnd, 2, MOD_CONTROL | MOD_SHIFT | MOD_NOREPEAT, VK_F11);
-        RegisterHotKey(g_hwnd, 3, MOD_CONTROL | MOD_SHIFT | MOD_NOREPEAT, VK_F12);
-    } else {
-        for (int i = 1; i <= 3; ++i) UnregisterHotKey(g_hwnd, i);
+        const std::string* keys[3] = {&g_cfg.keyToggle, &g_cfg.keyMove, &g_cfg.keyBench};
+        static const char* names[3] = {"toggle", "move", "bench"};
+        for (int i = 0; i < 3; ++i) {
+            UINT mods, vk;
+            if (!cfg::ParseHotkey(*keys[i], mods, vk) || !RegisterHotKey(g_hwnd, i + 1, mods | MOD_NOREPEAT, vk))
+                g_hotkeysTaken.push_back(names[i]);
+        }
     }
-    g_hotkeysOn = g_cfg.hotkeys;
+    g_hotkeyState = want;
 }
 
 // ------------------------------------------------------------------ main loop

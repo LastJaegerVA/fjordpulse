@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-5b4be6">
+  <img alt="Platforms" src="https://img.shields.io/badge/platforms-Windows%20%7C%20Linux-5b4be6">
   <img alt="Languages" src="https://img.shields.io/badge/languages-English%20%7C%20Norsk-3b8cf5">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-46e3c4">
 </p>
@@ -32,8 +32,10 @@
 - **Benchmarks.** Press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F12</kbd> to record, and again to stop. You get average, 1% low and 0.1% low FPS, and every frame time saved as a CSV in *Documents\Fjordpulse\Benchmarks*.
 - **The app can be closed.** The overlay is a tiny background program; the Fjordpulse app is only for settings. Close it and the overlay keeps running with your settings. The tray icon is optional.
 - **Starts with Windows** (optional), with the admin rights it needs and no prompt every time.
-- **18 app themes** from the Fjord family, English and Norwegian, and a once-a-day update check you can turn off.
-- **Small and private.** About 2 MB installed, no account, no telemetry.
+- **Your own shortcuts.** <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F10</kbd> turns the overlay on and off by default. It isn't used by Windows, AMD Adrenalin, NVIDIA, Steam, Discord or the Xbox Game Bar. Change any shortcut in *Settings*, and Fjordpulse warns you if another program has already taken it.
+- **Linux too.** On Linux, Fjordpulse turns your presets into [MangoHud](https://github.com/flightlessmango/MangoHud) config (global and per game), so the same presets work in Vulkan/OpenGL games, Steam and Proton included.
+- **18 app themes** from the Fjord family, English and Norwegian, and one-click updates checked against GitHub's checksum (once a day, can be turned off).
+- **Private.** No account, no telemetry. The only network access is the update check on GitHub.
 
 <p align="center">
   <img src="docs/screenshots/presets.png" alt="Presets" width="49%">
@@ -41,6 +43,8 @@
 </p>
 
 ## Download
+
+### Windows
 
 Get **Fjordpulse-Windows-Setup.exe** from the [latest release](https://github.com/LastJaegerVA/fjordpulse/releases/latest) and run it. The installer:
 
@@ -51,13 +55,29 @@ Get **Fjordpulse-Windows-Setup.exe** from the [latest release](https://github.co
 
 Windows SmartScreen may warn about a new, unsigned app: click *More info → Run anyway*.
 
+### Arch / CachyOS / Manjaro — one command
+
+```bash
+curl -fLo /tmp/fjordpulse.pkg.tar.xz https://github.com/LastJaegerVA/fjordpulse/releases/latest/download/Fjordpulse-Linux-Arch-x86_64.pkg.tar.xz && sudo pacman -U /tmp/fjordpulse.pkg.tar.xz
+```
+
+Downloads the newest package and installs it with pacman, MangoHud included, so Fjordpulse shows up in your app menu. (It downloads first because pacman refuses unsigned packages given as a web link.) To update later, press **Update** in the app when it tells you about a new version, or run the same command again. Remove it with `sudo pacman -R fjordpulse`.
+
+Then open Fjordpulse, press **Turn on for all games**, and log out and back in once.
+
+### Other Linux
+
+Download the **AppImage** from the [latest release](https://github.com/LastJaegerVA/fjordpulse/releases/latest), make it executable and run it. Install MangoHud from your distribution as well (`sudo apt install mangohud`, `sudo dnf install mangohud`, …).
+
 ## Keyboard shortcuts
 
 | Shortcut | Action |
 | --- | --- |
-| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F10</kbd> | Show or hide the overlay |
-| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F11</kbd> | Move the overlay (drag it, press again when done) |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F10</kbd> | Turn the overlay on or off |
+| <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F11</kbd> | Move the overlay (drag it, press again when done; Windows) |
 | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F12</kbd> | Start or stop a benchmark |
+
+All three can be changed in *Settings → Keyboard shortcuts*.
 
 ## Good to know
 
@@ -68,23 +88,24 @@ Windows SmartScreen may warn about a new, unsigned app: click *More info → Run
 
 ## How it works
 
-Fjordpulse is two small native programs:
-
 | | |
 | --- | --- |
-| `Fjordpulse Overlay.exe` | Runs in the background. Reads frame times (ETW: DXGI, D3D9 and DxgKrnl present events) and sensors, and draws a click-through, always-on-top layered window with Direct2D. Watches `settings.json` for changes. |
-| `Fjordpulse.exe` | The settings app. Serves its interface on `127.0.0.1` (random port, random token) and shows it in a Microsoft Edge app window with its own profile. Exits when you close the window. |
+| `Fjordpulse` (Electron) | The app: presets, position, game rules, benchmarks, settings and updates. Close it any time. |
+| `Fjordpulse Overlay.exe` (Windows) | Small native background program. Reads frame times through Event Tracing for Windows (DXGI, D3D9 and DxgKrnl present events) and sensors, and draws a click-through, always-on-top layered window with Direct2D. Watches `settings.json` for changes. |
+| `fjordpulse-ctl.exe` (Windows) | Tiny helper the app uses to start, stop and move the overlay. |
+| MangoHud (Linux) | Draws the overlay inside games from the config Fjordpulse writes to `~/.config/MangoHud/`. "Turn on for all games" adds `MANGOHUD=1` to `~/.config/environment.d/`. |
 
 ## Build from source
 
-Fjordpulse cross-compiles from Linux with MinGW-w64:
-
 ```bash
-sudo apt install mingw-w64 nsis python3   # or your distro's equivalents
-./build.sh
+npm install
+./build.sh          # everything (Windows parts need mingw-w64 and nsis)
+./build.sh linux    # AppImage + pacman package only
+./build.sh win      # Windows installer only
+npm start           # run the app from source
 ```
 
-The installer and both programs end up in `dist/`.
+Everything ends up in `dist/`.
 
 ## The Fjord family
 

@@ -9,4 +9,7 @@ First release.
 - AMD sensors through ADL, NVIDIA through NVML, any GPU through Windows performance counters.
 - Fjordpulse app: presets, game rules, 9-point positioning with pixel offsets and multi-monitor support, 13 overlay themes, 18 app themes, English and Norwegian.
 - Benchmarks with average, 1% and 0.1% lows, saved as CSV.
-- Installer with Start menu/desktop shortcuts, optional start with Windows, and uninstaller.
+- Customisable keyboard shortcuts (Ctrl+Shift+F10 turns the overlay on/off by default), with a warning when another program already uses one.
+- Linux: the same app drives MangoHud (global and per-game config); AppImage and Arch/CachyOS pacman package.
+- One-click updates checked against GitHub's SHA-256 checksum.
+- Windows installer with Start menu/desktop shortcuts, optional start with Windows, and uninstaller.

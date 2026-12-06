@@ -19,7 +19,8 @@ ManifestDPIAware true
 !define OVEXE "Fjordpulse Overlay.exe"
 !define TASKNAME "Fjordpulse Overlay"
 !define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APPNAME}"
-!define SRC "..\dist"
+!define SRC "..\dist\win-unpacked"
+!define NATIVE "..\dist\native"
 
 Name "${APPNAME}"
 OutFile "..\dist\Fjordpulse-Windows-Setup-${VERSION}.exe"
@@ -39,6 +40,7 @@ VIAddVersionKey /LANG=1033 "LegalCopyright" "© 2026 Jonas Olsen-Sund (${PUBLISH
 !include "MUI2.nsh"
 !include "FileFunc.nsh"
 !include "x64.nsh"
+!include "LogicLib.nsh"
 
 !define MUI_ICON "fjordpulse.ico"
 !define MUI_UNICON "fjordpulse.ico"
@@ -95,7 +97,7 @@ FunctionEnd
 Function CloseRunning
   ; close running copies so files can be replaced when updating
   nsExec::Exec 'taskkill /IM "${OVEXE}" /F'
-  nsExec::Exec 'taskkill /IM "${APPEXE}" /F'
+  nsExec::Exec 'taskkill /IM "${APPEXE}" /F /T'
   Sleep 500
 FunctionEnd
 
@@ -114,8 +116,12 @@ Section "$(SecApp)" SecMain
   SectionIn RO
   Call CloseRunning
   SetOutPath "$INSTDIR"
-  File "${SRC}\${APPEXE}"
-  File "${SRC}\${OVEXE}"
+  ; clear out files from an older version first
+  RMDir /r "$INSTDIR\resources"
+  RMDir /r "$INSTDIR\locales"
+  File /r "${SRC}\*.*"
+  File "${NATIVE}\${OVEXE}"
+  File "${NATIVE}\fjordpulse-ctl.exe"
   File "/oname=$INSTDIR\LICENSE.txt" "..\LICENSE"
   File "/oname=$INSTDIR\THIRD_PARTY_NOTICES.txt" "..\THIRD_PARTY_NOTICES.md"
   WriteUninstaller "$INSTDIR\Uninstall Fjordpulse.exe"
@@ -152,12 +158,16 @@ Section "Uninstall"
   SetRegView 64
   Call un.CloseRunning
   nsExec::Exec 'schtasks.exe /Delete /F /TN "${TASKNAME}"'
-  Delete "$INSTDIR\${APPEXE}"
-  Delete "$INSTDIR\${OVEXE}"
-  Delete "$INSTDIR\LICENSE.txt"
-  Delete "$INSTDIR\THIRD_PARTY_NOTICES.txt"
-  Delete "$INSTDIR\Uninstall Fjordpulse.exe"
-  RMDir "$INSTDIR"
+  ; only remove the whole folder when it is Fjordpulse's own folder
+  ${GetFileName} "$INSTDIR" $0
+  ${If} $0 == "Fjordpulse"
+    RMDir /r "$INSTDIR"
+  ${Else}
+    Delete "$INSTDIR\${APPEXE}"
+    Delete "$INSTDIR\${OVEXE}"
+    Delete "$INSTDIR\fjordpulse-ctl.exe"
+    Delete "$INSTDIR\Uninstall Fjordpulse.exe"
+  ${EndIf}
   Delete "$SMPROGRAMS\${APPNAME}.lnk"
   Delete "$DESKTOP\${APPNAME}.lnk"
   DeleteRegKey HKLM "${UNINSTKEY}"

@@ -1,6 +1,6 @@
-build/
+native/obj/
 dist/
 *.o
-res/icon-512.png
 Fjordpulse icon vs Runfjord.png
 Installer welcome Runfjord vs Fjordpulse.png
+node_modules/

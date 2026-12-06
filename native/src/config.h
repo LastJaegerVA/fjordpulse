@@ -41,7 +41,13 @@ struct Config {
     std::string language = "auto";
     std::string appTheme = "midnight";
     bool updateCheck = true;
+    // Keyboard shortcuts, e.g. "Ctrl+Shift+F10". Ctrl+Shift+F10..F12 are not used by Windows,
+    // AMD Adrenalin, NVIDIA, Steam, Discord or the Xbox Game Bar by default.
+    std::string keyToggle = "Ctrl+Shift+F10", keyMove = "Ctrl+Shift+F11", keyBench = "Ctrl+Shift+F12";
 };
+
+// Parses "Ctrl+Shift+F10" into RegisterHotKey modifiers and a virtual-key code.
+bool ParseHotkey(const std::string& text, UINT& mods, UINT& vk);
 
 std::wstring Dir();           // %APPDATA%\Fjordpulse
 std::wstring SettingsPath();  // ...\settings.json
